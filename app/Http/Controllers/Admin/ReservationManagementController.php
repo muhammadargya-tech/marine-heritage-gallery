@@ -150,8 +150,12 @@ class ReservationManagementController extends Controller
     {
         [$model, $type] = $this->resolveReservation($type, $reservation);
 
-        if (! in_array($model->status, ['pending', 'pending_confirmation'], true)) {
-            return back()->with('success', __('messages.admin.reservasi.already_processed'));
+        if ($model->status !== 'pending') {
+            $message = $model->status === 'pending_confirmation'
+                ? __('messages.admin.reservasi.awaiting_email_note')
+                : __('messages.admin.reservasi.already_processed');
+
+            return back()->with('error', $message);
         }
 
         $model->update(['status' => 'confirmed']);

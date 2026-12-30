@@ -22,6 +22,7 @@ Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('local
 Route::get('/koleksi', [CollectionController::class, 'index'])->name('koleksi.index');
 Route::get('/koleksi/{collection}', [CollectionController::class, 'show'])->name('koleksi.show');
 
+Route::get('/reservasi', fn() => view('reservasi.index'))->name('reservasi.index');
 Route::get('/reservasi/kunjungan', [ReservationController::class, 'kunjungan'])->name('reservasi.kunjungan');
 Route::post('/reservasi/kunjungan', [ReservationController::class, 'storeKunjungan'])->name('reservasi.kunjungan.store');
 

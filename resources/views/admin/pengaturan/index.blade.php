@@ -16,7 +16,7 @@
             @forelse($adminEmails as $email)
                 <p class="inline-block rounded-full bg-[#f3fbfd] border border-[#9ed4f3] px-3.5 py-1.5 text-sm font-medium text-navy-900">{{ $email }}</p>
             @empty
-                <p class="text-sm text-amber-700">ADMIN_NOTIFICATION_EMAIL belum diisi di .env</p>
+                <p class="text-sm text-amber-700">{{ __('messages.admin.pengaturan.admin_email_missing') }}</p>
             @endforelse
             <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-2">
                 <p><strong>{{ __('messages.admin.pengaturan.mail_driver') }}:</strong> {{ $mailDriver }}</p>

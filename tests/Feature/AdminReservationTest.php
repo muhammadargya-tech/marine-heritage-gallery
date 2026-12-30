@@ -109,6 +109,35 @@ class AdminReservationTest extends TestCase
         Mail::assertQueued(ReservationStatusMail::class, fn ($mail) => $mail->status === 'rejected' && $mail->adminNote === 'Jadwal penuh');
     }
 
+    public function test_admin_cannot_approve_unconfirmed_reservation(): void
+    {
+        Mail::fake();
+        $this->actingAsAdmin();
+
+        $reservation = Reservation::create([
+            'code' => 'MHG-KUN-20261229-UNVER',
+            'name' => 'Belum Verifikasi',
+            'email' => 'belum@example.com',
+            'phone' => '081234567893',
+            'visit_date' => now()->next('Monday')->toDateString(),
+            'visit_time' => '10:00',
+            'group_size' => 3,
+            'status' => 'pending_confirmation',
+        ]);
+
+        $this->get(route('admin.reservasi.show', ['type' => 'kunjungan', 'reservation' => $reservation->id]))
+            ->assertOk()
+            ->assertSee(__('messages.admin.reservasi.awaiting_email_note'))
+            ->assertDontSee(__('messages.admin.reservasi.approve'));
+
+        $this->post(route('admin.reservasi.approve', ['type' => 'kunjungan', 'reservation' => $reservation->id]))
+            ->assertRedirect()
+            ->assertSessionHas('error', __('messages.admin.reservasi.awaiting_email_note'));
+
+        $this->assertSame('pending_confirmation', $reservation->fresh()->status);
+        Mail::assertNothingQueued();
+    }
+
     public function test_notification_endpoints_work(): void
     {
         $user = $this->actingAsAdmin();

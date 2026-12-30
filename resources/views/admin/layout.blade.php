@@ -8,26 +8,31 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['IBM Plex Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        serif: ['Newsreader', 'ui-serif', 'Georgia', 'serif'],
-                    },
-                    colors: {
-                        navy: { 950: '#0b2236', 900: '#102d45', 800: '#163a57', 700: '#1d4d72' }
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @else
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['IBM Plex Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                            serif: ['Newsreader', 'ui-serif', 'Georgia', 'serif'],
+                        },
+                        colors: {
+                            navy: { 950: '#0b2236', 900: '#102d45', 800: '#163a57', 700: '#1d4d72' }
+                        }
                     }
                 }
             }
-        }
-    </script>
+        </script>
+    @endif
     <style>
-        html{scroll-behavior:smooth}
+        html{scroll-behavior:smooth;scrollbar-gutter:stable}
         body{font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif}
         .font-serif{font-family:'Newsreader',ui-serif,Georgia,serif}
+        :where(a, button, input, select, textarea):focus-visible{outline:2px solid #1f6f92;outline-offset:2px}
         :root{--sidebar-w:240px}
         body.sidebar-collapsed{--sidebar-w:68px}
         .admin-sidebar{width:var(--sidebar-w);transition:width 300ms cubic-bezier(.4,0,.2,1),transform 250ms cubic-bezier(.4,0,.2,1)}
@@ -35,7 +40,7 @@
         .sidebar-label{white-space:nowrap;transition:opacity 160ms ease,max-width 240ms ease;max-width:200px;overflow:hidden}
         body.sidebar-collapsed .sidebar-label{opacity:0;max-width:0;pointer-events:none}
         body.sidebar-collapsed .nav-item{justify-content:center;padding-left:0;padding-right:0;position:relative}
-        body.sidebar-collapsed .nav-badge{position:absolute;top:3px;right:6px;min-width:14px;height:14px;padding:0 3px;font-size:9px}
+        body.sidebar-collapsed .nav-badge{position:absolute;top:3px;right:6px;min-width:14px;height:14px;padding:0 3px;font-size:11px}
         body.sidebar-collapsed .sidebar-section-title{opacity:0;height:0;padding:0;overflow:hidden;margin:0}
         #settingsChevron{transition:transform 200ms ease}
         #settingsChevron.is-open{transform:rotate(90deg)}
@@ -61,9 +66,9 @@
             <img src="{{ asset('images/watermarked_img_13837284486874836778.webp') }}" alt="Logo Marine Heritage Gallery" class="h-9 w-9 rounded-full object-cover shrink-0">
             <div class="sidebar-label leading-tight">
                 <div class="font-serif text-[15px] font-semibold tracking-wide truncate">Marine Heritage</div>
-                <div class="text-[10px] tracking-[0.22em] uppercase text-[#9ed4f3]">{{ __('messages.admin.panel') }}</div>
+                <div class="text-[11px] tracking-[0.2em] uppercase text-[#9ed4f3]">{{ __('messages.admin.panel') }}</div>
             </div>
-            <button type="button" id="sidebarMobileClose" aria-label="Tutup menu" class="ml-auto md:hidden h-8 w-8 grid place-items-center rounded-lg text-white/80 hover:bg-white/10">
+            <button type="button" id="sidebarMobileClose" aria-label="{{ __('messages.admin.nav.close_menu') }}" class="ml-auto md:hidden h-8 w-8 grid place-items-center rounded-lg text-white/80 hover:bg-white/10">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -87,16 +92,16 @@
             <a href="{{ route('admin.reservasi.index') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition {{ request()->routeIs('admin.reservasi.*') ? $activeItem : $idleItem }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 <span class="sidebar-label flex-1">{{ __('messages.admin.nav.reservasi') }}</span>
-                <span data-pending-count class="nav-badge hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold items-center justify-center">0</span>
+                <span data-pending-count class="nav-badge hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] font-bold items-center justify-center">0</span>
             </a>
 
             <a href="{{ route('admin.notifikasi.index') }}" class="nav-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition {{ request()->routeIs('admin.notifikasi.*') ? $activeItem : $idleItem }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                 <span class="sidebar-label flex-1">{{ __('messages.admin.nav.notifikasi') }}</span>
-                <span data-notif-unread class="nav-badge hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold items-center justify-center">0</span>
+                <span data-notif-unread class="nav-badge hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] font-bold items-center justify-center">0</span>
             </a>
 
-            <div class="pt-4 pb-1 px-3 sidebar-section-title text-[10px] tracking-[0.22em] uppercase text-white/45">{{ __('messages.admin.nav.settings_group') }}</div>
+            <div class="pt-4 pb-1 px-3 sidebar-section-title text-[11px] tracking-[0.2em] uppercase text-white/55">{{ __('messages.admin.nav.settings_group') }}</div>
 
             <button type="button" id="settingsToggle" aria-expanded="false" aria-controls="settingsSubmenu" class="nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition {{ request()->routeIs('admin.users.*', 'admin.pengaturan.*') ? 'bg-white/10 text-white' : $idleItem }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -131,12 +136,12 @@
     <div class="admin-main min-h-screen flex flex-col">
         <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center justify-between gap-3 px-5 sm:px-8">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button" id="sidebarMobileOpen" aria-label="Buka menu" class="md:hidden h-9 w-9 grid place-items-center rounded-lg border border-slate-200 text-navy-900 hover:bg-slate-50">
+                <button type="button" id="sidebarMobileOpen" aria-label="{{ __('messages.admin.nav.open_menu') }}" class="md:hidden h-9 w-9 grid place-items-center rounded-lg border border-slate-200 text-navy-900 hover:bg-slate-50">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <p class="text-[10px] uppercase tracking-[0.2em] text-[#1f6f92] font-semibold">{{ __('messages.admin.panel') }}</p>
-                    <h2 class="font-serif text-lg sm:text-xl text-navy-900 truncate">@yield('title', __('messages.admin.panel'))</h2>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-[#1f6f92] font-semibold">{{ __('messages.admin.panel') }}</p>
+                    <p class="font-serif text-lg sm:text-xl text-navy-900 truncate">@yield('title', __('messages.admin.panel'))</p>
                 </div>
             </div>
 
@@ -144,7 +149,7 @@
                 <div class="relative" id="notifBellWrapper">
                     <button type="button" id="notifBellBtn" aria-label="{{ __('messages.admin.notifikasi.bell') }}" aria-expanded="false" aria-controls="notifDropdown" class="relative h-9 w-9 rounded-full border border-slate-200 grid place-items-center text-navy-900 hover:bg-slate-50 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        <span id="notifUnreadDot" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold grid place-items-center">0</span>
+                        <span id="notifUnreadDot" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-0.5 rounded-full bg-red-500 text-white text-[11px] font-bold grid place-items-center">0</span>
                     </button>
                     <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl bg-white text-slate-800 shadow-2xl border border-slate-200 overflow-hidden z-50">
                         <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
@@ -170,8 +175,8 @@
                         <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div id="userMenuDropdown" class="hidden absolute right-0 mt-2 w-52 rounded-xl bg-white shadow-2xl border border-slate-200 py-2 z-50 text-sm">
-                        <p class="px-4 py-2 text-[11px] text-slate-400 border-b border-slate-100">{{ auth()->user()->email }}</p>
-                        <p class="px-4 pt-2 pb-1 text-[10px] uppercase tracking-wider text-slate-400">{{ __('messages.admin.nav.bahasa') }}</p>
+                        <p class="px-4 py-2 text-[11px] text-slate-500 border-b border-slate-100">{{ auth()->user()->email }}</p>
+                        <p class="px-4 pt-2 pb-1 text-[11px] uppercase tracking-wider text-slate-500">{{ __('messages.admin.nav.bahasa') }}</p>
                         <div class="px-4 py-1 flex items-center gap-1">
                             <a href="{{ route('locale.switch', 'id') }}" class="px-2.5 py-1 rounded-full text-xs font-medium {{ app()->getLocale() === 'id' ? 'bg-navy-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">ID</a>
                             <a href="{{ route('locale.switch', 'en') }}" class="px-2.5 py-1 rounded-full text-xs font-medium {{ app()->getLocale() === 'en' ? 'bg-navy-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">EN</a>
@@ -187,7 +192,10 @@
         <main class="flex-1 py-8 sm:py-10">
             <div class="max-w-6xl mx-auto px-5 sm:px-8">
                 @if (session('success'))
-                    <div class="mb-6 rounded-xl border border-[#9ed4f3] bg-[#f3fbfd] px-5 py-4 text-sm text-navy-900">{{ session('success') }}</div>
+                    <div role="status" aria-live="polite" class="mb-6 rounded-xl border border-[#9ed4f3] bg-[#f3fbfd] px-5 py-4 text-sm text-navy-900">{{ session('success') }}</div>
+                @endif
+                @if (session('error'))
+                    <div role="alert" class="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">{{ session('error') }}</div>
                 @endif
                 @if ($errors->any())
                     <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-5">
@@ -245,7 +253,14 @@
         mobileClose?.addEventListener('click', closeMobile);
         backdrop?.addEventListener('click', closeMobile);
         document.querySelectorAll('#adminSidebar a').forEach(a => a.addEventListener('click', closeMobile));
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobile(); });
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            closeMobile();
+            dropdown?.classList.add('hidden');
+            btn?.setAttribute('aria-expanded', 'false');
+            userDropdown?.classList.add('hidden');
+            userBtn?.setAttribute('aria-expanded', 'false');
+        });
 
         settingsToggle?.addEventListener('click', () => {
             if (body.classList.contains('sidebar-collapsed')) {
@@ -325,18 +340,22 @@
                     '<button type="submit" class="w-full text-left px-4 py-3 transition ' + cls + '">' +
                     '<div class="text-xs font-semibold">' + unreadIndicator + escapeHtml(n.title) + '</div>' +
                     '<div class="text-[11px] mt-1 leading-relaxed opacity-80">' + escapeHtml(n.message) + '</div>' +
-                    '<div class="text-[10px] mt-1 opacity-60">' + escapeHtml(n.created_at) + '</div>' +
+                    '<div class="text-[11px] mt-1 opacity-70">' + escapeHtml(n.created_at) + '</div>' +
                     '</button></form>';
             }).join('');
         }
 
         async function refresh() {
+            if (document.hidden) return;
             try {
                 const res = await fetch(endpoint, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
                 if (res.ok) render(await res.json());
             } catch (e) {}
         }
 
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) refresh();
+        });
         refresh();
         setInterval(refresh, 20000);
     })();

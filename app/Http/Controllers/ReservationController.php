@@ -6,6 +6,7 @@ use App\Mail\ReservationConfirmation;
 use App\Models\Reservation;
 use App\Models\RoomBooking;
 use App\Services\AdminNotifier;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,13 +28,25 @@ class ReservationController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:30', 'regex:/^(?:\+62|62|0)[0-9\s-]{7,15}$/'],
-            'visit_date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:' . now()->addDays(90)->toDateString()],
-            'visit_time' => ['required', 'date_format:H:i'],
+            'visit_date' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+                'before_or_equal:' . now()->addDays(90)->toDateString(),
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($this->isClosedDay($value)) {
+                        $fail(__('messages.form.validation.visit_date_closed'));
+                    }
+                },
+            ],
+            'visit_time' => ['required', 'date_format:H:i', 'after_or_equal:08:00', 'before_or_equal:18:00'],
             'group_size' => ['required', 'integer', 'min:1', 'max:200'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ], [
             'visit_date.after_or_equal' => __('messages.form.validation.visit_date_past'),
             'visit_date.before_or_equal' => __('messages.form.validation.date_too_far'),
+            'visit_time.after_or_equal' => __('messages.form.validation.visit_time_min'),
+            'visit_time.before_or_equal' => __('messages.form.validation.visit_time_max'),
             'email.required' => __('messages.form.validation.email_required'),
             'email.email' => __('messages.form.validation.email_invalid'),
             'phone.required' => __('messages.form.validation.phone_required'),
@@ -62,6 +75,12 @@ class ReservationController extends Controller
 
         return redirect()->route('reservasi.kunjungan')
             ->with('reservation_code', $reservation->code)
+            ->with('reservation_summary', [
+                'date' => $reservation->visit_date?->format('d M Y'),
+                'time' => (string) $reservation->visit_time,
+                'quantity_label' => __('messages.form.summary_visitors'),
+                'quantity' => $reservation->group_size,
+            ])
             ->with('success', __('messages.form.validation.success_visit_confirmation', [
                 'code' => $reservation->code,
                 'email' => $reservation->email,
@@ -80,7 +99,17 @@ class ReservationController extends Controller
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:30', 'regex:/^(?:\+62|62|0)[0-9\s-]{7,15}$/'],
             'institution' => ['nullable', 'string', 'max:150'],
-            'booking_date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:' . now()->addDays(90)->toDateString()],
+            'booking_date' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+                'before_or_equal:' . now()->addDays(90)->toDateString(),
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($this->isClosedDay($value)) {
+                        $fail(__('messages.form.validation.booking_date_closed'));
+                    }
+                },
+            ],
             'start_time' => ['required', 'date_format:H:i', 'after_or_equal:09:00', 'before_or_equal:16:30'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time', 'before_or_equal:17:00'],
             'participants' => ['required', 'integer', 'min:1', 'max:50'],
@@ -143,6 +172,12 @@ class ReservationController extends Controller
 
         return redirect()->route('reservasi.ruang')
             ->with('reservation_code', $booking->code)
+            ->with('reservation_summary', [
+                'date' => $booking->booking_date?->format('d M Y'),
+                'time' => $booking->start_time . ' – ' . $booking->end_time . ' WIB',
+                'quantity_label' => __('messages.form.summary_participants'),
+                'quantity' => $booking->participants,
+            ])
             ->with('success', __('messages.form.validation.success_room_confirmation', [
                 'code' => $booking->code,
                 'email' => $booking->email,
@@ -160,6 +195,13 @@ class ReservationController extends Controller
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
         ]);
 
+        if ($this->isClosedDay($validated['booking_date'])) {
+            return response()->json([
+                'available' => false,
+                'message' => __('messages.form.validation.available_closed'),
+            ]);
+        }
+
         $conflict = RoomBooking::whereDate('booking_date', $validated['booking_date'])
             ->whereIn('status', ['pending_confirmation', 'pending', 'confirmed'])
             ->where('start_time', '<', $validated['end_time'])
@@ -175,6 +217,16 @@ class ReservationController extends Controller
                 ])
                 : __('messages.form.validation.available_ok'),
         ]);
+    }
+
+    private function isClosedDay(mixed $date): bool
+    {
+        try {
+            // Galeri dan ruang rapat hanya beroperasi Senin (1) sampai Kamis (4).
+            return Carbon::parse((string) $date)->dayOfWeekIso >= 5;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     private function generateCode(string $prefix, string $model): string

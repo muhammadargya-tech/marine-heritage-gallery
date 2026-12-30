@@ -25,6 +25,7 @@ class CollectionController extends Controller
     public function index(Request $request): View
     {
         $category = $request->string('kategori')->toString();
+        $search = trim($request->string('q')->toString());
         $validCategories = Collection::CATEGORIES;
 
         if (! in_array($category, $validCategories, true)) {
@@ -40,9 +41,18 @@ class CollectionController extends Controller
 
         $collections = Collection::active()
             ->when($category !== 'all', fn ($query) => $query->where('category', $category))
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%' . $search . '%';
+                $query->where(function ($subQuery) use ($like) {
+                    $subQuery->where('title_id', 'like', $like)
+                        ->orWhere('title_en', 'like', $like)
+                        ->orWhere('description_id', 'like', $like)
+                        ->orWhere('description_en', 'like', $like);
+                });
+            })
             ->ordered()
             ->get();
 
-        return view('koleksi.index', compact('collections', 'categories', 'category'));
+        return view('koleksi.index', compact('collections', 'categories', 'category', 'search'));
     }
 }

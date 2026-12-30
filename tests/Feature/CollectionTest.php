@@ -112,12 +112,26 @@ class CollectionTest extends TestCase
             ->assertSee('Koleksi Mata Uang Kuno')
             ->assertDontSee('Artefak Dinasti Maritim');
 
+        $this->get(route('koleksi.index', ['q' => 'Navigasi']))
+            ->assertOk()
+            ->assertSee('Peralatan Navigasi Kuno')
+            ->assertDontSee('Koleksi Mata Uang Kuno');
+
+        $this->get(route('koleksi.index', ['q' => 'tidak-ada-kata-ini']))
+            ->assertOk()
+            ->assertSee(__('messages.koleksi.empty_search'));
+
         $this->get('/locale/en')->assertRedirect();
         $this->get(route('koleksi.index'))
             ->assertOk()
             ->assertSee('lang="en"', false)
             ->assertSee('Maritime Dynasty Artifacts')
             ->assertDontSee('Koleksi Mata Uang Kuno');
+
+        $this->get(route('koleksi.index', ['q' => 'Ancient Coin']))
+            ->assertOk()
+            ->assertSee('Ancient Coin Collection')
+            ->assertDontSee('Maritime Dynasty Artifacts');
     }
 
     public function test_guests_cannot_access_admin_collection_management(): void

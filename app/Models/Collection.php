@@ -67,11 +67,17 @@ class Collection extends Model
             return $this->image_path;
         }
 
+        if (str_starts_with($this->image_path, 'images/')) {
+            return asset($this->image_path);
+        }
+
         return Storage::disk('public')->url($this->image_path);
     }
 
     public function hasUploadedImage(): bool
     {
-        return ! str_starts_with($this->image_path, 'http://') && ! str_starts_with($this->image_path, 'https://');
+        return ! str_starts_with($this->image_path, 'http://')
+            && ! str_starts_with($this->image_path, 'https://')
+            && ! str_starts_with($this->image_path, 'images/');
     }
 }

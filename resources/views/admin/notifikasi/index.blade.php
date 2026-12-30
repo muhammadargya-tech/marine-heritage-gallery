@@ -47,7 +47,7 @@
                             @if($unread)
                                 <form method="POST" action="{{ route('admin.notifikasi.read', $notification->id) }}">
                                     @csrf
-                                    <button type="submit" class="rounded-full border border-slate-300 px-3 py-1.5 text-xs text-slate-600 hover:border-[#2f8fb3] transition">
+                                    <button type="submit" aria-label="{{ __('messages.admin.notifikasi.mark_read') }}" title="{{ __('messages.admin.notifikasi.mark_read') }}" class="rounded-full border border-slate-300 px-3 py-1.5 text-xs text-slate-600 hover:border-[#2f8fb3] transition">
                                         ✓
                                     </button>
                                 </form>

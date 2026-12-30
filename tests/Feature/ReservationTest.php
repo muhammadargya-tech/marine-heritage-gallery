@@ -13,7 +13,16 @@ class ReservationTest extends TestCase
 
     public function test_reservation_pages_can_be_viewed(): void
     {
-        $this->get('/')->assertOk()->assertSee('Reservasi Kunjungan')->assertSee('Booking Ruang Rapat');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Koleksi')
+            ->assertSee('Tata Tertib Kunjungan')
+            ->assertDontSee('id="reservasi"', false);
+        $this->get(route('reservasi.index'))
+            ->assertOk()
+            ->assertSee('Reservasi Kunjungan')
+            ->assertSee('Booking Ruang Rapat')
+            ->assertSee('Tur Virtual');
         $this->get(route('reservasi.kunjungan'))->assertOk()->assertSee('Reservasi Kunjungan');
         $this->get(route('reservasi.ruang'))->assertOk()->assertSee('Booking Ruang Rapat');
     }
@@ -26,13 +35,23 @@ class ReservationTest extends TestCase
         $this->assertDatabaseCount('reservations', 0);
     }
 
+    private function nextOpenDay(int $offset = 1): string
+    {
+        $date = now()->addDays($offset);
+        while ($date->dayOfWeekIso >= 5) {
+            $date->addDay();
+        }
+
+        return $date->toDateString();
+    }
+
     public function test_kunjungan_is_saved_with_pending_status(): void
     {
         $response = $this->post(route('reservasi.kunjungan.store'), [
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
             'phone' => '081234567890',
-            'visit_date' => now()->addDays(3)->toDateString(),
+            'visit_date' => $this->nextOpenDay(3),
             'visit_time' => '10:00',
             'group_size' => 5,
             'notes' => 'Rombongan sekolah',
@@ -40,6 +59,7 @@ class ReservationTest extends TestCase
 
         $response->assertRedirect(route('reservasi.kunjungan'));
         $response->assertSessionHas('success');
+        $response->assertSessionHas('reservation_summary');
 
         $reservation = Reservation::first();
         $this->assertNotNull($reservation);
@@ -49,6 +69,31 @@ class ReservationTest extends TestCase
         $this->assertNotNull($reservation->confirmation_token);
     }
 
+    public function test_kunjungan_rejects_closed_days_and_out_of_hours(): void
+    {
+        $friday = now()->next('Friday')->toDateString();
+
+        $this->post(route('reservasi.kunjungan.store'), [
+            'name' => 'Pengunjung Jumat',
+            'email' => 'jumat@example.com',
+            'phone' => '081234567890',
+            'visit_date' => $friday,
+            'visit_time' => '07:00',
+            'group_size' => 2,
+        ])->assertSessionHasErrors(['visit_date', 'visit_time']);
+
+        $this->post(route('reservasi.kunjungan.store'), [
+            'name' => 'Pengunjung Malam',
+            'email' => 'malam@example.com',
+            'phone' => '081234567890',
+            'visit_date' => $this->nextOpenDay(1),
+            'visit_time' => '19:00',
+            'group_size' => 2,
+        ])->assertSessionHasErrors(['visit_time']);
+
+        $this->assertDatabaseCount('reservations', 0);
+    }
+
     public function test_ruang_rapat_is_saved_with_pending_status(): void
     {
         $response = $this->post(route('reservasi.ruang.store'), [
@@ -56,7 +101,7 @@ class ReservationTest extends TestCase
             'email' => 'siti@example.com',
             'phone' => '081298765432',
             'institution' => 'Universitas Maritim',
-            'booking_date' => now()->addDays(2)->toDateString(),
+            'booking_date' => $this->nextOpenDay(2),
             'start_time' => '09:00',
             'end_time' => '11:00',
             'participants' => 20,
@@ -65,6 +110,7 @@ class ReservationTest extends TestCase
 
         $response->assertRedirect(route('reservasi.ruang'));
         $response->assertSessionHas('success');
+        $response->assertSessionHas('reservation_summary');
 
         $booking = RoomBooking::first();
         $this->assertNotNull($booking);
@@ -75,7 +121,7 @@ class ReservationTest extends TestCase
 
     public function test_ruang_rapat_rejects_overlapping_booking(): void
     {
-        $date = now()->addDays(4)->toDateString();
+        $date = $this->nextOpenDay(4);
 
         RoomBooking::create([
             'code' => 'MHG-RPT-TEST-1',
@@ -108,7 +154,7 @@ class ReservationTest extends TestCase
 
     public function test_ruang_rapat_allows_adjacent_time_and_ignores_rejected_booking(): void
     {
-        $date = now()->addDays(5)->toDateString();
+        $date = $this->nextOpenDay(5);
 
         RoomBooking::create([
             'code' => 'MHG-RPT-TEST-2',
@@ -157,13 +203,13 @@ class ReservationTest extends TestCase
         $this->assertDatabaseCount('room_bookings', 4);
     }
 
-    public function test_ruang_rapat_enforces_operating_hours(): void
+    public function test_ruang_rapat_enforces_operating_hours_and_closed_days(): void
     {
         $payload = [
             'name' => 'Jam di Luar Operasional',
             'email' => 'jam@example.com',
             'phone' => '081234567890',
-            'booking_date' => now()->addDays(1)->toDateString(),
+            'booking_date' => $this->nextOpenDay(1),
             'start_time' => '08:00',
             'end_time' => '18:00',
             'participants' => 10,
@@ -171,6 +217,19 @@ class ReservationTest extends TestCase
 
         $this->post(route('reservasi.ruang.store'), $payload)
             ->assertSessionHasErrors(['start_time', 'end_time']);
+
+        $saturday = now()->next('Saturday')->toDateString();
+        $this->post(route('reservasi.ruang.store'), array_merge($payload, [
+            'booking_date' => $saturday,
+            'start_time' => '09:00',
+            'end_time' => '10:00',
+        ]))->assertSessionHasErrors(['booking_date']);
+
+        $this->getJson(route('reservasi.availability', [
+            'booking_date' => $saturday,
+            'start_time' => '09:00',
+            'end_time' => '10:00',
+        ]))->assertOk()->assertJson(['available' => false]);
 
         $this->assertDatabaseCount('room_bookings', 0);
     }

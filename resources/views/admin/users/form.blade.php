@@ -14,18 +14,27 @@
 
         <div>
             <label for="name" class="block text-sm font-medium text-navy-900 mb-2">{{ __('messages.admin.users.name') }}</label>
-            <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required maxlength="120" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+            <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required maxlength="120" @error('name') aria-invalid="true" aria-describedby="name_error" @enderror class="w-full rounded-lg border px-4 py-3 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none @error('name') border-red-500 @else border-slate-300 @enderror">
+            @error('name')
+                <p id="name_error" class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+            @enderror
         </div>
 
         <div>
             <label for="email" class="block text-sm font-medium text-navy-900 mb-2">{{ __('messages.admin.users.email') }}</label>
-            <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required maxlength="150" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+            <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required maxlength="150" @error('email') aria-invalid="true" aria-describedby="email_error" @enderror class="w-full rounded-lg border px-4 py-3 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none @error('email') border-red-500 @else border-slate-300 @enderror">
+            @error('email')
+                <p id="email_error" class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+            @enderror
         </div>
 
         <div>
             <label for="password" class="block text-sm font-medium text-navy-900 mb-2">{{ __('messages.admin.users.password') }}</label>
-            <input type="password" id="password" name="password" @required(!$editing) minlength="8" autocomplete="new-password" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+            <input type="password" id="password" name="password" @required(!$editing) minlength="8" autocomplete="new-password" @error('password') aria-invalid="true" aria-describedby="password_error" @enderror class="w-full rounded-lg border px-4 py-3 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none @error('password') border-red-500 @else border-slate-300 @enderror">
             <p class="mt-1.5 text-xs text-slate-500">{{ __('messages.admin.users.password_hint') }}</p>
+            @error('password')
+                <p id="password_error" class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+            @enderror
         </div>
 
         <div>
@@ -35,11 +44,14 @@
 
         <div>
             <label for="role" class="block text-sm font-medium text-navy-900 mb-2">{{ __('messages.admin.users.role') }}</label>
-            <select id="role" name="role" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+            <select id="role" name="role" @error('role') aria-invalid="true" aria-describedby="role_error" @enderror class="w-full rounded-lg border px-4 py-3 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none @error('role') border-red-500 @else border-slate-300 @enderror">
                 <option value="admin" @selected(old('role', $user->role ?? 'admin') === 'admin')>{{ __('messages.admin.users.role_admin') }}</option>
                 <option value="super_admin" @selected(old('role', $user->role ?? 'admin') === 'super_admin')>{{ __('messages.admin.users.role_super_admin') }}</option>
             </select>
             <p class="mt-1.5 text-xs text-slate-500">{{ __('messages.admin.users.role_help') }}</p>
+            @error('role')
+                <p id="role_error" class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+            @enderror
         </div>
 
         <div class="flex items-center gap-3 pt-2">

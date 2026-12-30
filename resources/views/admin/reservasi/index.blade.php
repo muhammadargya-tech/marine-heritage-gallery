@@ -19,29 +19,49 @@
             ];
         @endphp
         @foreach($cards as $card)
-            <div class="rounded-xl border {{ $card['class'] }} px-4 py-3">
+            @php
+                $isActiveCard = ($filters['status'] ?? 'all') === $card['key'];
+            @endphp
+            <a href="{{ route('admin.reservasi.index', array_merge(request()->except('page'), ['status' => $card['key']])) }}"
+               @if($isActiveCard) aria-current="true" @endif
+               class="block rounded-xl border {{ $card['class'] }} px-4 py-3 transition hover:shadow-sm {{ $isActiveCard ? 'ring-2 ring-navy-900/20' : '' }}">
                 <div class="text-2xl font-semibold">{{ $counts[$card['key']] ?? 0 }}</div>
                 <div class="text-xs font-medium mt-1">{{ $card['label'] }}</div>
-            </div>
+            </a>
         @endforeach
     </div>
 
     <form method="GET" action="{{ route('admin.reservasi.index') }}" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-[0_8px_30px_-20px_rgba(16,45,69,.2)]">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input type="text" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('messages.admin.reservasi.search') }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1f6f92] focus:outline-none">
-            <select name="type" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1f6f92] focus:outline-none">
-                <option value="all">{{ __('messages.admin.reservasi.all') }} — {{ __('messages.admin.reservasi.type') }}</option>
-                <option value="kunjungan" @selected($filters['type'] === 'kunjungan')>{{ __('messages.admin.reservasi.type_visit') }}</option>
-                <option value="ruang" @selected($filters['type'] === 'ruang')>{{ __('messages.admin.reservasi.type_room') }}</option>
-            </select>
-            <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1f6f92] focus:outline-none">
-                <option value="all">{{ __('messages.admin.reservasi.all') }} — {{ __('messages.admin.reservasi.status') }}</option>
-                @foreach(__('messages.admin.reservasi.status_labels') as $key => $label)
-                    <option value="{{ $key }}" @selected($filters['status'] === $key)>{{ $label }}</option>
-                @endforeach
-            </select>
-            <input type="date" name="date_from" value="{{ $filters['date_from'] }}" aria-label="{{ __('messages.admin.reservasi.date_from') }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1f6f92] focus:outline-none">
-            <input type="date" name="date_to" value="{{ $filters['date_to'] }}" aria-label="{{ __('messages.admin.reservasi.date_to') }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1f6f92] focus:outline-none">
+            <div>
+                <label for="filter_q" class="block text-[11px] font-medium text-slate-600 mb-1">{{ __('messages.admin.reservasi.search') }}</label>
+                <input id="filter_q" type="text" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('messages.admin.reservasi.search') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#1f6f92] focus:outline-none">
+            </div>
+            <div>
+                <label for="filter_type" class="block text-[11px] font-medium text-slate-600 mb-1">{{ __('messages.admin.reservasi.type') }}</label>
+                <select id="filter_type" name="type" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1f6f92] focus:outline-none">
+                    <option value="all">{{ __('messages.admin.reservasi.all') }}</option>
+                    <option value="kunjungan" @selected($filters['type'] === 'kunjungan')>{{ __('messages.admin.reservasi.type_visit') }}</option>
+                    <option value="ruang" @selected($filters['type'] === 'ruang')>{{ __('messages.admin.reservasi.type_room') }}</option>
+                </select>
+            </div>
+            <div>
+                <label for="filter_status" class="block text-[11px] font-medium text-slate-600 mb-1">{{ __('messages.admin.reservasi.status') }}</label>
+                <select id="filter_status" name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1f6f92] focus:outline-none">
+                    <option value="all">{{ __('messages.admin.reservasi.all') }}</option>
+                    @foreach(__('messages.admin.reservasi.status_labels') as $key => $label)
+                        <option value="{{ $key }}" @selected($filters['status'] === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="filter_date_from" class="block text-[11px] font-medium text-slate-600 mb-1">{{ __('messages.admin.reservasi.date_from') }}</label>
+                <input id="filter_date_from" type="date" name="date_from" value="{{ $filters['date_from'] }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1f6f92] focus:outline-none">
+            </div>
+            <div>
+                <label for="filter_date_to" class="block text-[11px] font-medium text-slate-600 mb-1">{{ __('messages.admin.reservasi.date_to') }}</label>
+                <input id="filter_date_to" type="date" name="date_to" value="{{ $filters['date_to'] }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1f6f92] focus:outline-none">
+            </div>
         </div>
         <div class="mt-3 flex items-center gap-3">
             <button type="submit" class="rounded-full bg-navy-950 px-5 py-2 text-xs font-semibold text-white hover:bg-navy-800 transition">{{ __('messages.admin.reservasi.filter') }}</button>
@@ -85,7 +105,7 @@
                                 <td class="px-4 py-3 text-xs text-slate-600">{{ $item->type_label }}</td>
                                 <td class="px-4 py-3 text-xs text-slate-600">
                                     <div>{{ $item->date?->format('d M Y') }}</div>
-                                    <div class="text-slate-400">{{ $item->time }}</div>
+                                    <div class="text-slate-500">{{ $item->time }}</div>
                                 </td>
                                 <td class="px-4 py-3">
                                     <span class="inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium {{ $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-600 border-slate-200' }}">

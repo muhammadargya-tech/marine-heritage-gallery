@@ -35,7 +35,7 @@
                         </div>
                         <h2 class="font-serif text-xl text-navy-900 leading-snug">{{ $item->title_id }}</h2>
                         <p class="text-sm text-slate-500 mt-1">{{ $item->title_en }}</p>
-                        <p class="text-xs text-slate-400 mt-2">{{ __('messages.admin.koleksi.sort_order') }}: {{ $item->sort_order }}</p>
+                        <p class="text-xs text-slate-500 mt-2">{{ __('messages.admin.koleksi.sort_order') }}: {{ $item->sort_order }}</p>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
                         <a href="{{ route('admin.koleksi.edit', $item) }}" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-navy-900 hover:border-[#2f8fb3] transition">
